@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>応用情報 午前ドリル</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AP午前">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#f4f2ec; --card:#fffdf8; --ink:#1c2222; --sub:#5d6866; --line:#dcd8cc;
+  --accent:#0f5f5c; --accent-ink:#f7f5ef; --ok:#1f7a4d; --ok-bg:#e2f1e7; --ng:#b3372e; --ng-bg:#f8e4e1;
+  --flag:#b9770e; --chip:#e9e5d9;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15191a; --card:#1e2425; --ink:#e9ece9; --sub:#9aa5a2; --line:#323a3b;
+    --accent:#58b3ab; --accent-ink:#0e1414; --ok:#6fcf97; --ok-bg:#1d3327; --ng:#f08a80; --ng-bg:#3a2220;
+    --flag:#e6b450; --chip:#2a3233; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+  font-size:16px; line-height:1.6; -webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); min-height:100dvh}
+button{font:inherit; color:inherit; border:0; background:none; cursor:pointer; touch-action:manipulation}
+.view{display:none; max-width:920px; margin:0 auto}
+.view.on{display:block}
+h1{font-size:1.25rem; margin:0; letter-spacing:.02em}
+h2{font-size:.82rem; font-weight:600; color:var(--sub); margin:1.6rem 0 .5rem; letter-spacing:.06em}
+.pad{padding:1rem 1rem calc(1.5rem + env(safe-area-inset-bottom))}
+.head{display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; margin-bottom:.25rem}
+.sub{color:var(--sub); font-size:.82rem}
+.offline{display:inline-flex; align-items:center; gap:.4em; font-size:.78rem; color:var(--sub)}
+.offline i{width:.55em; height:.55em; border-radius:50%; background:var(--line); display:inline-block}
+.offline.ready i{background:var(--ok)} .offline.ready{color:var(--ok)}
+.offline.err i{background:var(--ng)}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin-top:.9rem}
+.stat{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.6rem .7rem}
+.stat b{display:block; font-size:1.35rem; font-variant-numeric:tabular-nums; line-height:1.25}
+.stat span{font-size:.72rem; color:var(--sub)}
+.fields{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.7rem .8rem; margin-top:.5rem}
+.frow{display:grid; grid-template-columns:6.4em 1fr 4.2em; align-items:center; gap:.6rem; font-size:.78rem; padding:.18rem 0; white-space:nowrap}
+.bar{height:.5rem; border-radius:99px; background:var(--chip); overflow:hidden; display:flex}
+.bar u{display:block; height:100%; background:var(--ok)} .bar s{display:block; height:100%; background:var(--ng)}
+.frow em{font-style:normal; text-align:right; color:var(--sub); font-variant-numeric:tabular-nums}
+.modes{display:grid; gap:.5rem}
+.mode{display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left;
+  background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.85rem 1rem; min-height:3.2rem}
+.mode.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600}
+.mode small{font-size:.8rem; opacity:.8; font-variant-numeric:tabular-nums}
+.mode:disabled{opacity:.45}
+.row3{display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem}
+.row3 .mode{flex-direction:column; align-items:flex-start; padding:.65rem .7rem; gap:0; font-size:.86rem; white-space:nowrap}
+.grid{display:grid; grid-template-columns:repeat(10,1fr); gap:.3rem}
+.cell{aspect-ratio:1; border-radius:8px; border:1px solid var(--line); background:var(--card); font-size:.72rem;
+  font-variant-numeric:tabular-nums; position:relative; padding:0}
+.cell.ok{background:var(--ok-bg); border-color:transparent; color:var(--ok)}
+.cell.ng{background:var(--ng-bg); border-color:transparent; color:var(--ng)}
+.cell.fl::after{content:""; position:absolute; top:3px; right:3px; width:5px; height:5px; border-radius:50%; background:var(--flag)}
+.legend{display:flex; gap:.9rem; font-size:.72rem; color:var(--sub); margin-top:.45rem; flex-wrap:wrap}
+.legend i{display:inline-block; width:.7em; height:.7em; border-radius:3px; margin-right:.3em; vertical-align:-.05em; border:1px solid var(--line)}
+.btn{display:block; width:100%; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.8rem 1rem; text-align:center; min-height:3rem}
+.btn.solid{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600}
+.btn.small{font-size:.85rem; padding:.55rem .8rem; min-height:2.6rem}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:.5rem}
+.note{font-size:.74rem; color:var(--sub); line-height:1.7; margin-top:1.4rem; border-top:1px solid var(--line); padding-top:.9rem}
+.note p{margin:.3rem 0}
+textarea{width:100%; min-height:7rem; font:inherit; font-size:.8rem; color:var(--ink); background:var(--card);
+  border:1px solid var(--line); border-radius:10px; padding:.6rem; margin-top:.5rem}
+.toast{position:fixed; left:50%; top:calc(3.6rem + env(safe-area-inset-top)); transform:translateX(-50%);
+  background:var(--ink); color:var(--bg); padding:.5rem .9rem; border-radius:99px; font-size:.82rem; opacity:0;
+  pointer-events:none; transition:opacity .2s; z-index:30; white-space:nowrap}
+.toast.on{opacity:1}
+
+/* 演習画面 */
+#quiz{padding-bottom:calc(11.5rem + env(safe-area-inset-bottom))}
+.qbar{position:sticky; top:0; z-index:10; background:var(--bg); display:flex; align-items:center; gap:.25rem;
+  padding:.35rem .5rem; border-bottom:1px solid var(--line)}
+.qbar .sp{flex:1; text-align:center; font-size:.85rem; color:var(--sub); font-variant-numeric:tabular-nums}
+.ib{min-width:2.75rem; height:2.75rem; border-radius:10px; padding:0 .55rem; font-size:.85rem; display:inline-flex; align-items:center; justify-content:center; gap:.2rem}
+.ib.on{color:var(--flag); font-weight:600}
+.src{font-size:.72rem; color:var(--sub); padding:.5rem .9rem .3rem; display:flex; gap:.5rem; flex-wrap:wrap; align-items:center}
+.badge{background:var(--chip); border-radius:99px; padding:.05rem .55rem; font-size:.7rem; color:var(--ink)}
+.paper{margin:0 .5rem; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:auto; -webkit-overflow-scrolling:touch}
+.paper img{display:block; height:auto; max-width:none; padding:0; background:#fff}
+.dock{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--bg); border-top:1px solid var(--line);
+  padding:.6rem max(.6rem, env(safe-area-inset-left)) calc(.6rem + env(safe-area-inset-bottom)) max(.6rem, env(safe-area-inset-right))}
+.dock-in{max-width:920px; margin:0 auto}
+.choices{display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem}
+.ch{height:3.5rem; border-radius:12px; background:var(--card); border:1.5px solid var(--line); font-size:1.25rem; font-weight:600}
+.ch:disabled{opacity:1}
+.ch.right{background:var(--ok-bg); border-color:var(--ok); color:var(--ok)}
+.ch.wrong{background:var(--ng-bg); border-color:var(--ng); color:var(--ng)}
+.ch.dim{opacity:.4}
+.result{display:none; margin-bottom:.55rem}
+.result.on{display:block}
+.verdict{font-weight:700; font-size:1rem}
+.verdict.ok{color:var(--ok)} .verdict.ng{color:var(--ng)}
+.tagline{font-size:.78rem; color:var(--sub); margin:.1rem 0 .5rem}
+.after{display:none; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.55rem}
+.after.on{display:grid}
+.done{text-align:center; padding:3rem 1rem 1rem}
+.done b{font-size:2.6rem; font-variant-numeric:tabular-nums; display:block; line-height:1.2}
+@media (orientation:landscape) and (max-height:520px){
+  #quiz{padding-bottom:1rem}
+  .dock{position:static; border-top:0; margin-top:.5rem}
+  .qbar{position:static}
+}
+</style>
+</head>
+<body>
+
+<!-- ホーム -->
+<main id="home" class="view on pad">
+  <div class="head">
+    <h1>応用情報 午前ドリル</h1>
+    <span id="offline" class="offline"><i></i><span>確認中</span></span>
+  </div>
+  <div class="sub" id="examline"></div>
+
+  <div class="stats">
+    <div class="stat"><b id="s-done">0</b><span>回答済み / <span id="s-total">80</span></span></div>
+    <div class="stat"><b id="s-rate">–</b><span>正答率</span></div>
+    <div class="stat"><b id="s-today">0</b><span>今日解いた数</span></div>
+  </div>
+  <div class="fields" id="fields"></div>
+
+  <h2>演習する</h2>
+  <div class="modes">
+    <button class="mode primary" data-mode="next"><span>未回答を順番に</span><small id="c-next"></small></button>
+    <button class="mode" data-mode="wrong"><span>間違えた問題だけ</span><small id="c-wrong"></small></button>
+    <button class="mode" data-mode="rand"><span>ランダムに10問</span><small>全問から</small></button>
+    <div class="row3">
+      <button class="mode" data-mode="f-T"><span>テクノロジ</span><small id="c-T"></small></button>
+      <button class="mode" data-mode="f-M"><span>マネジメント</span><small id="c-M"></small></button>
+      <button class="mode" data-mode="f-S"><span>ストラテジ</span><small id="c-S"></small></button>
+    </div>
+    <button class="mode" data-mode="flag"><span>「あとで聞く」に入れた問題</span><small id="c-flag"></small></button>
+  </div>
+
+  <h2>問題一覧(タップで開く)</h2>
+  <div class="grid" id="grid"></div>
+  <div class="legend"><span><i style="background:var(--ok-bg);border-color:transparent"></i>正解</span><span><i style="background:var(--ng-bg);border-color:transparent"></i>不正解</span><span><i></i>未回答</span><span><i style="background:var(--flag);border-color:transparent;border-radius:50%"></i>あとで聞く</span></div>
+
+  <h2>Claudeと復習する</h2>
+  <button class="btn solid" id="b-export">学習履歴をコピー</button>
+  <p class="sub" style="margin:.5rem 0 0">電波のある場所でClaudeに貼り付けると、弱点の分析や次に解く範囲の相談ができます。</p>
+  <textarea id="exportbox" readonly hidden></textarea>
+
+  <h2>バックアップ</h2>
+  <div class="two">
+    <button class="btn small" id="b-backup">記録データをコピー</button>
+    <button class="btn small" id="b-restore-open">記録データを復元</button>
+  </div>
+  <div id="restore" hidden>
+    <textarea id="restorebox" placeholder="コピーしておいた記録データをここに貼り付け"></textarea>
+    <div class="two" style="margin-top:.5rem">
+      <button class="btn small solid" id="b-restore">この内容で復元</button>
+      <button class="btn small" id="b-restore-cancel">やめる</button>
+    </div>
+  </div>
+
+  <div class="note">
+    <p>問題と正解は、独立行政法人情報処理推進機構(IPA)が公表している過去問題です。出典は各問題の上に表示しています。</p>
+    <p>問題画像は問題冊子を1問ごとに切り出したもので、内容は変更していません。</p>
+    <p>解答後に表示される「論点」はClaudeが付けた目安で、IPAの公式な分類ではありません。「分野」(テクノロジ・マネジメント・ストラテジ)はIPAの解答例の区分です。</p>
+    <p>記録はこの端末の中だけに保存されます。<span id="ver"></span></p>
+  </div>
+</main>
+
+<!-- 演習 -->
+<main id="quiz" class="view">
+  <div class="qbar">
+    <button class="ib" id="q-back" aria-label="ホームへ戻る">‹ 戻る</button>
+    <span class="sp" id="q-pos"></span>
+    <button class="ib" id="q-zoom" aria-label="文字の大きさを切り替え">拡大</button>
+    <button class="ib" id="q-flag" aria-pressed="false">☆ あとで</button>
+  </div>
+  <div class="src"><span id="q-src"></span><span class="badge" id="q-field"></span><span id="q-prev"></span></div>
+  <div class="paper" id="paper"><img id="q-img" alt=""></div>
+  <div class="dock"><div class="dock-in">
+    <div class="result" id="result">
+      <div class="verdict" id="verdict"></div>
+      <div class="tagline" id="tagline"></div>
+    </div>
+    <div class="choices" id="choices">
+      <button class="ch" data-c="ア">ア</button><button class="ch" data-c="イ">イ</button>
+      <button class="ch" data-c="ウ">ウ</button><button class="ch" data-c="エ">エ</button>
+    </div>
+    <div class="after" id="after">
+      <button class="btn small" id="q-ask">質問文をコピー</button>
+      <button class="btn small solid" id="q-next">次の問題</button>
+    </div>
+  </div></div>
+</main>
+
+<!-- セッション終了 -->
+<main id="done" class="view pad">
+  <div class="done">
+    <span class="sub">今回の結果</span>
+    <b id="d-score"></b>
+    <span class="sub" id="d-detail"></span>
+  </div>
+  <div class="modes" style="margin-top:1.5rem">
+    <button class="btn solid" id="d-retry">間違えた問題をもう一度</button>
+    <button class="btn" id="d-home">ホームへ</button>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.AP_DATA;
+var Q = D.questions, QM = {};
+Q.forEach(function(q){ QM[q.id] = q; });
+var EX = {}; D.exams.forEach(function(e){ EX[e.id] = e; });
+var FIELD = {T:'テクノロジ', M:'マネジメント', S:'ストラテジ'};
+var KEY = 'ap-drill-v1';
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- 記録 ---------- */
+var mem = { log: [], flag: {}, zoom: 1 };
+function load(){
+  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw);
+    if (o && Array.isArray(o.log)) mem = { log: o.log, flag: o.flag || {}, zoom: o.zoom || 1 }; } } catch(e){}
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(mem)); return true; } catch(e){ toast('保存に失敗しました'); return false; } }
+function latest(){ var m = {}; mem.log.forEach(function(r){ if (QM[r.q]) m[r.q] = r; }); return m; }
+function dayKey(t){ var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  var L = latest(), done = 0, ok = 0, today = 0, tk = dayKey(Date.now());
+  var per = {T:{n:0,ok:0,ng:0}, M:{n:0,ok:0,ng:0}, S:{n:0,ok:0,ng:0}};
+  Q.forEach(function(q){ per[q.f].n++; var r = L[q.id]; if (r){ done++; if (r.ok){ ok++; per[q.f].ok++; } else per[q.f].ng++; } });
+  mem.log.forEach(function(r){ if (dayKey(r.t) === tk) today++; });
+  $('s-done').textContent = done; $('s-total').textContent = Q.length;
+  $('s-rate').textContent = done ? Math.round(ok/done*100) + '%' : '–';
+  $('s-today').textContent = today;
+  $('examline').textContent = D.exams.map(function(e){ return e.title + '(' + e.n + '問)'; }).join('、');
+  var fh = '';
+  ['T','M','S'].forEach(function(f){ var p = per[f];
+    fh += '<div class="frow"><span>' + FIELD[f] + '</span><div class="bar"><u style="width:' + (p.ok/p.n*100) + '%"></u><s style="width:' + (p.ng/p.n*100) + '%"></s></div><em>' + p.ok + ' / ' + p.n + '</em></div>';
+    $('c-' + f).textContent = p.n + '問';
+  });
+  $('fields').innerHTML = fh;
+  var nNext = Q.length - done, nWrong = done - ok, nFlag = Q.filter(function(q){ return mem.flag[q.id]; }).length;
+  $('c-next').textContent = nNext ? 'あと ' + nNext + ' 問' : '全問回答済み';
+  $('c-wrong').textContent = nWrong + ' 問';
+  $('c-flag').textContent = nFlag + ' 問';
+  setDis('next', !nNext); setDis('wrong', !nWrong); setDis('flag', !nFlag);
+  var g = '';
+  Q.forEach(function(q){ var r = L[q.id];
+    g += '<button class="cell' + (r ? (r.ok ? ' ok' : ' ng') : '') + (mem.flag[q.id] ? ' fl' : '') + '" data-q="' + q.id + '" aria-label="問' + q.n + '">' + q.n + '</button>'; });
+  $('grid').innerHTML = g;
+  $('ver').textContent = 'データ版: ' + D.version;
+}
+function setDis(mode, v){ var b = document.querySelector('.mode[data-mode="' + mode + '"]'); if (b) b.disabled = v; }
+
+/* ---------- セッション ---------- */
+var ses = null;
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function start(mode, qid){
+  var L = latest(), ids;
+  if (mode === 'next') ids = Q.filter(function(q){ return !L[q.id]; }).map(function(q){ return q.id; });
+  else if (mode === 'wrong') ids = Q.filter(function(q){ return L[q.id] && !L[q.id].ok; }).map(function(q){ return q.id; });
+  else if (mode === 'rand') ids = shuffle(Q.map(function(q){ return q.id; })).slice(0, 10);
+  else if (mode === 'flag') ids = Q.filter(function(q){ return mem.flag[q.id]; }).map(function(q){ return q.id; });
+  else if (mode.indexOf('f-') === 0) ids = Q.filter(function(q){ return q.f === mode.slice(2); }).map(function(q){ return q.id; });
+  else if (mode === 'one') ids = [qid];
+  else if (mode === 'list') ids = qid;
+  if (!ids || !ids.length) return;
+  ses = { ids: ids, i: 0, res: [] };
+  show('quiz'); renderQ();
+}
+function renderQ(){
+  var q = QM[ses.ids[ses.i]], e = EX[q.ex], L = latest();
+  ses.answered = false;
+  $('q-pos').textContent = (ses.i + 1) + ' / ' + ses.ids.length;
+  $('q-src').textContent = '出典:' + e.src + ' 問' + q.n;
+  $('q-field').textContent = FIELD[q.f];
+  var r = L[q.id];
+  $('q-prev').textContent = r ? (r.ok ? '前回:正解' : '前回:不正解') : '';
+  var img = $('q-img');
+  img.alt = e.src + ' 問' + q.n + ' の問題文';
+  img.width = q.w; img.height = q.h; img.src = q.img;
+  applyZoom();
+  $('paper').scrollLeft = 0; window.scrollTo(0, 0);
+  Array.prototype.forEach.call(document.querySelectorAll('.ch'), function(b){ b.className = 'ch'; b.disabled = false; });
+  $('result').className = 'result'; $('after').className = 'after';
+  $('q-next').textContent = ses.i + 1 < ses.ids.length ? '次の問題' : '結果を見る';
+  setFlagBtn(q.id);
+}
+function answer(c){
+  if (!ses || ses.answered) return;
+  var q = QM[ses.ids[ses.i]], ok = c === q.a;
+  ses.answered = true; ses.last = c;
+  mem.log.push({ q: q.id, c: c, ok: ok ? 1 : 0, t: Date.now() }); save();
+  ses.res.push({ q: q.id, ok: ok });
+  Array.prototype.forEach.call(document.querySelectorAll('.ch'), function(b){
+    var v = b.getAttribute('data-c'); b.disabled = true;
+    if (v === q.a) b.className = 'ch right'; else if (v === c) b.className = 'ch wrong'; else b.className = 'ch dim';
+  });
+  var vd = $('verdict');
+  vd.className = 'verdict ' + (ok ? 'ok' : 'ng');
+  vd.textContent = ok ? '正解(' + q.a + ')' : '不正解。正解は ' + q.a + '(あなたの解答:' + c + ')';
+  $('tagline').textContent = '論点:' + q.tag;
+  $('result').className = 'result on'; $('after').className = 'after on';
+  $('q-prev').textContent = '';
+}
+function next(){
+  if (ses.i + 1 < ses.ids.length){ ses.i++; renderQ(); return; }
+  var ok = ses.res.filter(function(r){ return r.ok; }).length, n = ses.res.length;
+  $('d-score').textContent = ok + ' / ' + n;
+  $('d-detail').textContent = n ? '正答率 ' + Math.round(ok/n*100) + '%' : '';
+  var wrong = ses.res.filter(function(r){ return !r.ok; }).map(function(r){ return r.q; });
+  ses.wrong = wrong; $('d-retry').hidden = !wrong.length;
+  renderHome(); show('done');
+}
+function askText(){
+  var q = QM[ses.ids[ses.i]], e = EX[q.ex];
+  var mine = ses.last === q.a ? '正解は「' + q.a + '」で、私も「' + q.a + '」と答えた(理解を確かめたい)。' : '正解は「' + q.a + '」、私の解答は「' + ses.last + '」。';
+  return e.src + ' 問' + q.n + '(論点:' + q.tag + ')について教えて。\n' + mine + '\n'
+    + 'なぜ「' + q.a + '」が正解なのか、ほかの選択肢がなぜ違うのかを解説して。\n(問題のスクリーンショットを一緒に貼ります)';
+}
+
+/* ---------- 拡大・あとで聞く ---------- */
+var ZOOMS = [1, 1.5, 2];
+function applyZoom(){
+  var z = mem.zoom || 1; $('q-img').style.width = (z * 100) + '%';
+  $('q-zoom').textContent = z === 1 ? '拡大' : '×' + z;
+}
+function cycleZoom(){ var i = ZOOMS.indexOf(mem.zoom || 1); mem.zoom = ZOOMS[(i + 1) % ZOOMS.length]; save(); applyZoom(); }
+function setFlagBtn(id){ var on = !!mem.flag[id], b = $('q-flag'); b.className = 'ib' + (on ? ' on' : ''); b.textContent = (on ? '★' : '☆') + ' あとで'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+function toggleFlag(){ var id = ses.ids[ses.i]; if (mem.flag[id]) delete mem.flag[id]; else mem.flag[id] = 1; save(); setFlagBtn(id); toast(mem.flag[id] ? '「あとで聞く」に入れました' : '「あとで聞く」から外しました'); }
+
+/* ---------- 書き出し ---------- */
+function exportText(){
+  var L = latest(), d = new Date(), lines = [];
+  var done = Q.filter(function(q){ return L[q.id]; }), ok = done.filter(function(q){ return L[q.id].ok; });
+  lines.push('【応用情報 午前ドリル 学習履歴】' + d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate() + ' 時点');
+  lines.push('対象:' + D.exams.map(function(e){ return e.src + '(' + e.n + '問)'; }).join('、'));
+  lines.push('回答済み ' + done.length + '/' + Q.length + '、最新の解答での正答率 ' + (done.length ? Math.round(ok.length/done.length*100) + '%(' + ok.length + '/' + done.length + ')' : '–'));
+  lines.push('のべ解答数 ' + mem.log.length);
+  lines.push('分野別(正解/回答済み/全問):' + ['T','M','S'].map(function(f){
+    var all = Q.filter(function(q){ return q.f === f; }), dn = all.filter(function(q){ return L[q.id]; }), o = dn.filter(function(q){ return L[q.id].ok; });
+    return FIELD[f] + ' ' + o.length + '/' + dn.length + '/' + all.length; }).join('、'));
+  var wrong = done.filter(function(q){ return !L[q.id].ok; });
+  lines.push(''); lines.push('■ 間違えた問題(最新の解答が不正解)' + (wrong.length ? '' : ':なし'));
+  wrong.forEach(function(q){ var n = mem.log.filter(function(r){ return r.q === q.id; }).length;
+    lines.push('- 問' + q.n + ' [' + FIELD[q.f] + '] ' + q.tag + '(正解' + q.a + '/解答' + L[q.id].c + '、これまで' + n + '回解答)'); });
+  lines.push(''); lines.push('■ 正解した問題' + (ok.length ? '' : ':なし'));
+  ok.forEach(function(q){ lines.push('- 問' + q.n + ' [' + FIELD[q.f] + '] ' + q.tag); });
+  var fl = Q.filter(function(q){ return mem.flag[q.id]; });
+  if (fl.length){ lines.push(''); lines.push('■ あとで聞きたい問題'); fl.forEach(function(q){ lines.push('- 問' + q.n + ' [' + FIELD[q.f] + '] ' + q.tag); }); }
+  lines.push(''); lines.push('※「論点」はアプリ側でClaudeが付けた目安のタグ。');
+  lines.push('この結果から、弱い分野と、次に復習する順番を教えて。');
+  return lines.join('\n');
+}
+function copy(text, box, msg){
+  function fallback(){ if (box){ box.hidden = false; box.value = text; box.focus(); box.select(); toast('下の枠の文字をコピーしてください'); } }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(msg || 'コピーしました'); }, fallback);
+    } else fallback();
+  } catch(e){ fallback(); }
+}
+function restore(raw){
+  try { var o = JSON.parse(raw);
+    if (!o || !Array.isArray(o.log)) throw 0;
+    var log = o.log.filter(function(r){ return r && typeof r.q === 'string' && typeof r.c === 'string' && typeof r.t === 'number'; })
+      .map(function(r){ return { q: r.q, c: r.c, ok: r.ok ? 1 : 0, t: r.t }; });
+    mem = { log: log, flag: (o.flag && typeof o.flag === 'object') ? o.flag : {}, zoom: mem.zoom };
+    save(); renderHome(); toast('復元しました(' + log.length + '件)'); return true;
+  } catch(e){ toast('データの形式が正しくありません'); return false; }
+}
+
+/* ---------- 画面切替など ---------- */
+function show(id){ ['home','quiz','done'].forEach(function(v){ $(v).className = 'view' + (v === 'done' || v === 'home' ? ' pad' : '') + (v === id ? ' on' : ''); }); window.scrollTo(0, 0); }
+var tt;
+function toast(msg){ var t = $('toast'); t.textContent = msg; t.className = 'toast on'; clearTimeout(tt); tt = setTimeout(function(){ t.className = 'toast'; }, 2200); }
+
+document.addEventListener('click', function(ev){
+  var el = ev.target.closest('button'); if (!el) return;
+  if (el.hasAttribute('data-mode')) return start(el.getAttribute('data-mode'));
+  if (el.hasAttribute('data-q')) return start('one', el.getAttribute('data-q'));
+  if (el.hasAttribute('data-c')) return answer(el.getAttribute('data-c'));
+  switch (el.id){
+    case 'q-back': renderHome(); show('home'); break;
+    case 'q-zoom': cycleZoom(); break;
+    case 'q-flag': toggleFlag(); break;
+    case 'q-next': next(); break;
+    case 'q-ask': copy(askText(), null, '質問文をコピーしました'); break;
+    case 'd-home': show('home'); break;
+    case 'd-retry': start('list', ses.wrong); break;
+    case 'b-export': copy(exportText(), $('exportbox'), '学習履歴をコピーしました'); break;
+    case 'b-backup': copy(JSON.stringify({ app: 'ap-drill', log: mem.log, flag: mem.flag }), $('exportbox'), '記録データをコピーしました'); break;
+    case 'b-restore-open': $('restore').hidden = false; $('restorebox').focus(); break;
+    case 'b-restore-cancel': $('restore').hidden = true; break;
+    case 'b-restore': if (restore($('restorebox').value)) { $('restore').hidden = true; $('restorebox').value = ''; } break;
+  }
+});
+
+/* ---------- オフライン準備 ---------- */
+function setOffline(cls, text){ var o = $('offline'); o.className = 'offline ' + cls; o.lastElementChild.textContent = text; }
+function checkCache(){
+  if (!('caches' in window)) return Promise.resolve(false);
+  return caches.open(D.cache).then(function(c){ return c.keys(); }).then(function(keys){
+    var n = keys.length;
+    if (n >= D.assetCount){ setOffline('ready', 'オフライン準備OK'); return true; }
+    setOffline('', '保存中 ' + n + ' / ' + D.assetCount); return false;
+  }).catch(function(){ return false; });
+}
+function initSW(){
+  if (!('serviceWorker' in navigator)){ setOffline('err', 'オフライン非対応'); return; }
+  navigator.serviceWorker.register('sw.js').then(function(){
+    var tries = 0;
+    (function poll(){ checkCache().then(function(ok){ if (!ok && tries++ < 150) setTimeout(poll, 1200); else if (!ok) setOffline('err', '保存が未完了'); }); })();
+  }).catch(function(){ setOffline('err', 'オフライン準備に失敗'); });
+}
+
+load(); renderHome(); initSW();
+window.__ap = { exportText: exportText };
+})();
+</script>
+</body>
+</html>
