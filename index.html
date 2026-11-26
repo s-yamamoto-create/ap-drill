@@ -81,7 +81,7 @@ textarea{width:100%; min-height:7rem; font:inherit; font-size:.8rem; color:var(-
 .toast.on{opacity:1}
 
 /* 演習画面 */
-#quiz{padding-bottom:calc(11.5rem + env(safe-area-inset-bottom))}
+#quiz{padding-bottom:calc(13rem + env(safe-area-inset-bottom))}
 .qbar{position:sticky; top:0; z-index:10; background:var(--bg); display:flex; align-items:center; gap:.25rem;
   padding:.35rem .5rem; border-bottom:1px solid var(--line)}
 .qbar .sp{flex:1; text-align:center; font-size:.85rem; color:var(--sub); font-variant-numeric:tabular-nums}
@@ -107,6 +107,13 @@ textarea{width:100%; min-height:7rem; font:inherit; font-size:.8rem; color:var(-
 .tagline{font-size:.78rem; color:var(--sub); margin:.1rem 0 .5rem}
 .after{display:none; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.55rem}
 .after.on{display:grid}
+.idk{display:block; width:100%; margin-top:.5rem; height:2.7rem; border-radius:12px; border:1.5px dashed var(--line); color:var(--sub); font-size:.92rem}
+.idk[hidden]{display:none}
+.expl{display:none; margin:.7rem .5rem 0; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:.8rem .95rem; scroll-margin-top:3.6rem}
+.expl.on{display:block}
+.expl h3{margin:0 0 .35rem; font-size:.8rem; color:var(--accent); letter-spacing:.06em}
+.expl .body{white-space:pre-line; font-size:.95rem; line-height:1.75}
+.expl .by{margin-top:.6rem; font-size:.7rem; color:var(--sub)}
 .done{text-align:center; padding:3rem 1rem 1rem}
 .done b{font-size:2.6rem; font-variant-numeric:tabular-nums; display:block; line-height:1.2}
 @media (orientation:landscape) and (max-height:520px){
@@ -148,7 +155,7 @@ textarea{width:100%; min-height:7rem; font:inherit; font-size:.8rem; color:var(-
 
   <h2>問題一覧(タップで開く)</h2>
   <div class="grid" id="grid"></div>
-  <div class="legend"><span><i style="background:var(--ok-bg);border-color:transparent"></i>正解</span><span><i style="background:var(--ng-bg);border-color:transparent"></i>不正解</span><span><i></i>未回答</span><span><i style="background:var(--flag);border-color:transparent;border-radius:50%"></i>あとで聞く</span></div>
+  <div class="legend"><span><i style="background:var(--ok-bg);border-color:transparent"></i>正解</span><span><i style="background:var(--ng-bg);border-color:transparent"></i>不正解・わからない</span><span><i></i>未回答</span><span><i style="background:var(--flag);border-color:transparent;border-radius:50%"></i>あとで聞く</span></div>
 
   <h2>Claudeと復習する</h2>
   <button class="btn solid" id="b-export">学習履歴をコピー</button>
@@ -171,6 +178,7 @@ textarea{width:100%; min-height:7rem; font:inherit; font-size:.8rem; color:var(-
   <div class="note">
     <p>問題と正解は、独立行政法人情報処理推進機構(IPA)が公表している過去問題です。出典は各問題の上に表示しています。</p>
     <p>問題画像は問題冊子を1問ごとに切り出したもので、内容は変更していません。</p>
+    <p>解答後に表示される「解説」はClaudeが作成したもので、IPA公式の解説ではありません。</p>
     <p>解答後に表示される「論点」はClaudeが付けた目安で、IPAの公式な分類ではありません。「分野」(テクノロジ・マネジメント・ストラテジ)はIPAの解答例の区分です。</p>
     <p>記録はこの端末の中だけに保存されます。<span id="ver"></span></p>
   </div>
@@ -186,6 +194,11 @@ textarea{width:100%; min-height:7rem; font:inherit; font-size:.8rem; color:var(-
   </div>
   <div class="src"><span id="q-src"></span><span class="badge" id="q-field"></span><span id="q-prev"></span></div>
   <div class="paper" id="paper"><img id="q-img" alt=""></div>
+  <section class="expl" id="expl" aria-live="polite">
+    <h3>解説</h3>
+    <div class="body" id="expl-body"></div>
+    <div class="by">この解説はClaudeが作成したもので、IPA公式の解説ではありません。</div>
+  </section>
   <div class="dock"><div class="dock-in">
     <div class="result" id="result">
       <div class="verdict" id="verdict"></div>
@@ -195,6 +208,7 @@ textarea{width:100%; min-height:7rem; font:inherit; font-size:.8rem; color:var(-
       <button class="ch" data-c="ア">ア</button><button class="ch" data-c="イ">イ</button>
       <button class="ch" data-c="ウ">ウ</button><button class="ch" data-c="エ">エ</button>
     </div>
+    <button class="idk" id="q-idk" data-c="?">わからない(答えと解説を見る)</button>
     <div class="after" id="after">
       <button class="btn small" id="q-ask">質問文をコピー</button>
       <button class="btn small solid" id="q-next">次の問題</button>
@@ -299,12 +313,13 @@ function renderQ(){
   $('paper').scrollLeft = 0; window.scrollTo(0, 0);
   Array.prototype.forEach.call(document.querySelectorAll('.ch'), function(b){ b.className = 'ch'; b.disabled = false; });
   $('result').className = 'result'; $('after').className = 'after';
+  $('expl').className = 'expl'; $('expl-body').textContent = ''; $('q-idk').hidden = false;
   $('q-next').textContent = ses.i + 1 < ses.ids.length ? '次の問題' : '結果を見る';
   setFlagBtn(q.id);
 }
 function answer(c){
   if (!ses || ses.answered) return;
-  var q = QM[ses.ids[ses.i]], ok = c === q.a;
+  var q = QM[ses.ids[ses.i]], idk = c === '?', ok = c === q.a;
   ses.answered = true; ses.last = c;
   mem.log.push({ q: q.id, c: c, ok: ok ? 1 : 0, t: Date.now() }); save();
   ses.res.push({ q: q.id, ok: ok });
@@ -314,10 +329,12 @@ function answer(c){
   });
   var vd = $('verdict');
   vd.className = 'verdict ' + (ok ? 'ok' : 'ng');
-  vd.textContent = ok ? '正解(' + q.a + ')' : '不正解。正解は ' + q.a + '(あなたの解答:' + c + ')';
+  vd.textContent = ok ? '正解(' + q.a + ')' : idk ? '正解は ' + q.a + ' です' : '不正解。正解は ' + q.a + '(あなたの解答:' + c + ')';
   $('tagline').textContent = '論点:' + q.tag;
   $('result').className = 'result on'; $('after').className = 'after on';
-  $('q-prev').textContent = '';
+  $('q-prev').textContent = ''; $('q-idk').hidden = true;
+  $('expl-body').textContent = q.exp || ''; $('expl').className = 'expl' + (q.exp ? ' on' : '');
+  if (q.exp) setTimeout(function(){ try { $('expl').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch(e){ $('expl').scrollIntoView(); } }, 60);
 }
 function next(){
   if (ses.i + 1 < ses.ids.length){ ses.i++; renderQ(); return; }
@@ -330,7 +347,7 @@ function next(){
 }
 function askText(){
   var q = QM[ses.ids[ses.i]], e = EX[q.ex];
-  var mine = ses.last === q.a ? '正解は「' + q.a + '」で、私も「' + q.a + '」と答えた(理解を確かめたい)。' : '正解は「' + q.a + '」、私の解答は「' + ses.last + '」。';
+  var mine = ses.last === '?' ? '正解は「' + q.a + '」。私はわからなかった。' : ses.last === q.a ? '正解は「' + q.a + '」で、私も「' + q.a + '」と答えた(理解を確かめたい)。' : '正解は「' + q.a + '」、私の解答は「' + ses.last + '」。';
   return e.src + ' 問' + q.n + '(論点:' + q.tag + ')について教えて。\n' + mine + '\n'
     + 'なぜ「' + q.a + '」が正解なのか、ほかの選択肢がなぜ違うのかを解説して。\n(問題のスクリーンショットを一緒に貼ります)';
 }
@@ -357,9 +374,9 @@ function exportText(){
     var all = Q.filter(function(q){ return q.f === f; }), dn = all.filter(function(q){ return L[q.id]; }), o = dn.filter(function(q){ return L[q.id].ok; });
     return FIELD[f] + ' ' + o.length + '/' + dn.length + '/' + all.length; }).join('、'));
   var wrong = done.filter(function(q){ return !L[q.id].ok; });
-  lines.push(''); lines.push('■ 間違えた問題(最新の解答が不正解)' + (wrong.length ? '' : ':なし'));
+  lines.push(''); lines.push('■ 間違えた問題(最新の解答が不正解または「わからない」)' + (wrong.length ? '' : ':なし'));
   wrong.forEach(function(q){ var n = mem.log.filter(function(r){ return r.q === q.id; }).length;
-    lines.push('- 問' + q.n + ' [' + FIELD[q.f] + '] ' + q.tag + '(正解' + q.a + '/解答' + L[q.id].c + '、これまで' + n + '回解答)'); });
+    lines.push('- 問' + q.n + ' [' + FIELD[q.f] + '] ' + q.tag + '(正解' + q.a + '/' + (L[q.id].c === '?' ? '「わからない」を選択' : '解答' + L[q.id].c) + '、これまで' + n + '回解答)'); });
   lines.push(''); lines.push('■ 正解した問題' + (ok.length ? '' : ':なし'));
   ok.forEach(function(q){ lines.push('- 問' + q.n + ' [' + FIELD[q.f] + '] ' + q.tag); });
   var fl = Q.filter(function(q){ return mem.flag[q.id]; });
